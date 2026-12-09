@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Perritos de la calle</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="pagina-login">
+  <header class="encabezado">
+    <h1>Perritos de la calle</h1>
+    <p class="subtitulo">Saltillo · Cada huellita cuenta</p>
+  </header>
+
+  <main>
+    <div class="tarjeta login-tarjeta">
+      <div class="login-icono" aria-hidden="true">🐾</div>
+      <h2>¡Bienvenido!</h2>
+      <p class="login-intro">Inicia sesión para ayudar a los perritos de nuestra ciudad.</p>
+
+      <form id="formLogin" autocomplete="on">
+        <label for="loginUsuario">👤 Usuario</label>
+        <input type="text" id="loginUsuario" autocomplete="username" placeholder="Escribe tu usuario" required>
+
+        <label for="loginClave">🔒 Contraseña</label>
+        <input type="password" id="loginClave" autocomplete="current-password" placeholder="Escribe tu contraseña" required>
+
+        <button type="submit" class="boton-principal">Iniciar sesión</button>
+        <p id="loginMensaje" class="ayuda" role="status"></p>
+      </form>
+
+      <p class="ayuda login-o">o continúa sin cuenta</p>
+      <button type="button" id="botonVisitante" class="boton-chico login-visitante">
+        Entrar como visitante
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const mensaje = document.getElementById('loginMensaje');
+    async function entrar(datos) {
+      mensaje.textContent = 'Entrando...';
+      try {
+        const resp = await fetch('/api/login', {method:'POST', body:new URLSearchParams(datos)});
+        const json = await resp.json();
+        if (resp.ok) { location.replace('/index.html'); return; }
+        mensaje.textContent = json.error || 'No se pudo iniciar sesión.';
+      } catch (_) { mensaje.textContent = 'No se pudo conectar al servidor.'; }
+    }
+    document.getElementById('formLogin').addEventListener('submit', e => {
+      e.preventDefault(); entrar({usuario:document.getElementById('loginUsuario').value,
+        clave:document.getElementById('loginClave').value});
+    });
+    document.getElementById('botonVisitante').addEventListener('click', () => entrar({visitante:'1'}));
+  </script>
+</body>
+</html>
